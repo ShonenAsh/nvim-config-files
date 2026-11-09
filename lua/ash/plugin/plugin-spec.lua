@@ -188,6 +188,23 @@ return {
         lazy = false,
     },
     {
+        "stevearc/conform.nvim",
+        event = "BufWritePre",
+        cmd = "ConformInfo",
+        opts = {
+            formatters_by_ft = {
+                lua = { "stylua" },
+                python = { "ruff_organize_imports", "ruff_format" },
+                r = { "air" },
+                rmd = { "injected" },
+                quarto = { "injected" },
+                css = { "prettier" },
+                html = { "prettier" },
+                javascript = { "prettierd", "prettier", stop_after_first = true },
+            },
+        },
+    },
+    {
         "R-nvim/R.nvim",
         -- Only required if you also set defaults.lazy = true
         lazy = false,
@@ -200,12 +217,26 @@ return {
             -- Create a table with the options to be passed to setup()
             ---@type RConfigUserOpts
             local opts = {
-                hook = {
-                    on_filetype = function()
-                        vim.api.nvim_buf_set_keymap(0, "n", "<Enter>", "<Plug>RDSendLine", {})
-                        vim.api.nvim_buf_set_keymap(0, "v", "<Enter>", "<Plug>RSendSelection", {})
-                    end
-                },
+                -- hook = {
+                --     on_filetype = function()
+                --         -- START THE R SESSION (Run this first!)
+                --         vim.keymap.set("n", "<leader>rs", function()
+                --             require("r.run").start_R("R")
+                --         end, { buffer = true, silent = true, desc = "R: Start Session" })
+                --
+                --         -- Normal Mode: R-specific execution
+                --         vim.api.nvim_buf_set_keymap(0, "n", "<leader>rl", "<Plug>RDSendLine",
+                --             { silent = true, desc = "R: Send line" })
+                --         vim.api.nvim_buf_set_keymap(0, "n", "<leader>rc", "<Plug>RSubCenSend",
+                --             { silent = true, desc = "R: Send chunk" })
+                --         vim.api.nvim_buf_set_keymap(0, "n", "<leader>rf", "<Plug>RSendFile",
+                --             { silent = true, desc = "R: Send file" })
+                --
+                --         -- Visual Mode
+                --         vim.api.nvim_buf_set_keymap(0, "v", "<leader>rc", "<Plug>RSendSelection",
+                --             { silent = true, desc = "R: Send selection" })
+                --     end
+                -- },
                 R_args = { "--quiet", "--no-save" },
                 min_editor_width = 72,
                 rconsole_width = 78,

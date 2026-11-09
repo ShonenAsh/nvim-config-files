@@ -19,9 +19,9 @@ vim.lsp.config('luals', {
 -- })
 
 vim.lsp.config('tsgo', {
-  cmd = { 'tsc', '--lsp', '--stdio' },
-  filetypes = { 'typescript', 'javascript', 'javascriptreact', 'typescriptreact' },
-  root_dir = vim.fs.root(0, { 'tsconfig.json', 'package.json', '.git' }),
+    cmd = { 'tsc', '--lsp', '--stdio' },
+    filetypes = { 'typescript', 'javascript', 'javascriptreact', 'typescriptreact' },
+    root_dir = vim.fs.root(0, { 'tsconfig.json', 'package.json', '.git' }),
 })
 
 vim.lsp.config('gopls', {
@@ -87,9 +87,22 @@ vim.lsp.config("ruff", {
 --     filetypes = { 'r', 'rmd' },
 --     root_markers = { '.Rprofile' },
 -- })
+vim.lsp.config("air", {
+    cmd = { "air", "language-server" },
+    filetypes = { "r" },
+    root_markers = { "air.toml", ".air.toml", ".git" },
+})
 
-vim.lsp.enable({ 'luals', 'gopls', 'ty', 'clangd', 'ruff', 'tsgo' })
+vim.lsp.enable({ 'air', 'luals', 'gopls', 'ty', 'clangd', 'ruff', 'tsgo' })
 
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = { "r", "rmd", "quarto" },
+    callback = function()
+        vim.opt_local.expandtab = true
+        vim.opt_local.shiftwidth = 2
+        vim.opt_local.tabstop = 2
+    end,
+})
 
 local null_ls = require("null-ls")
 -- 1. Grab the extras modules (requires 'nvim-lua/plenary.nvim' and 'nvim-tools/none-ls-extras.nvim')
