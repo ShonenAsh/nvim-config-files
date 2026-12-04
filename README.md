@@ -1,5 +1,5 @@
 # nvim-config-files
-### A repository to maintain my Neovim plugin congifuration
+### A repository to maintain my Neovim plugin configuration
 #### Feel free to steal
 
 My minimal neovim setup:
