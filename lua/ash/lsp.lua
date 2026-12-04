@@ -80,27 +80,51 @@ vim.lsp.config("ruff", {
 --    },
 --})
 --
--- NOT REQUIRED SINCE ITS HANDLED VIA R.NVIM NOW
 -- R language server
--- vim.lsp.config('r_language_server', {
---     cmd = { "R", "--no-echo", "-e", "languageserver::run()" },
---     filetypes = { 'r', 'rmd' },
---     root_markers = { '.Rprofile' },
--- })
+vim.lsp.config('r_language_server', {
+    cmd = { "R", "--no-echo", "-e", "languageserver::run()" },
+    filetypes = { 'r', 'rmd', 'quarto' },
+    root_markers = { 'DESCRIPTION', '.git' },
+    settings = { r = { lsp = { diagnostics = false } } },  -- jarl handles linting
+    on_attach = function(client, _)
+        client.server_capabilities.documentFormattingProvider = false
+        client.server_capabilities.documentRangeFormattingProvider = false
+    end,
+})
+-- R: linting
+vim.lsp.config('jarl', {
+    cmd = { 'jarl', 'server' },
+    filetypes = { 'r', 'rmd' },
+    root_markers = { 'DESCRIPTION', '.git' },
+})
+
 vim.lsp.config("air", {
     cmd = { "air", "language-server" },
     filetypes = { "r" },
     root_markers = { "air.toml", ".air.toml", ".git" },
+    capabilities = {
+        general = {
+            positionEncodings = { "utf-16" },
+        },
+    },
+    -- on_attach = function(_, bufnr)
+    --     vim.api.nvim_create_autocmd("BufWritePre", {
+    --         buffer = bufnr,
+    --         callback = function()
+    --             lsp.buf.format()
+    --         end,
+    --     })
+    -- end,
 })
 
-vim.lsp.enable({ 'air', 'luals', 'gopls', 'ty', 'clangd', 'ruff', 'tsgo' })
+vim.lsp.enable({'r_language_server', 'air', 'jarl', 'luals', 'gopls', 'ty', 'clangd', 'ruff', 'tsgo' })
 
 vim.api.nvim_create_autocmd("FileType", {
     pattern = { "r", "rmd", "quarto" },
     callback = function()
         vim.opt_local.expandtab = true
-        vim.opt_local.shiftwidth = 2
-        vim.opt_local.tabstop = 2
+        vim.opt_local.shiftwidth = 4
+        vim.opt_local.tabstop = 4
     end,
 })
 

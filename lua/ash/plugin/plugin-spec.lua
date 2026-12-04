@@ -13,6 +13,19 @@ return {
         lazy = false,
         priority = 1000,
         config = function()
+            -- Restore fg on Normal/NormalFloat if the theme leaves it empty
+            vim.api.nvim_create_autocmd("ColorScheme", {
+                callback = function()
+                    local normal_fg = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).fg or 0xBBC3D4
+                    for _, name in ipairs({ "Normal", "NormalFloat" }) do
+                        local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
+                        if not hl.fg then
+                            hl.fg = normal_fg
+                            vim.api.nvim_set_hl(0, name, hl)
+                        end
+                    end
+                end,
+            })
             require('nordic').setup({
                 -- This callback can be used to override the colors used in the base palette.
                 on_palette = function(palette) end,
@@ -23,7 +36,7 @@ return {
                     highlights.Comment = { fg = palette.gray5, italic = true }
                 end,
                 -- Enable bold keywords.
-                bold_keywords = false,
+                bold_keywords = true,
                 -- Enable italic comments.
                 italic_comments = true,
                 -- Enable editor background transparency.
@@ -78,7 +91,7 @@ return {
                     dark_background = true,
                 }
             })
-            require('nordic').load()
+            vim.cmd.colorscheme('nordic')
         end
     },
     {
@@ -157,16 +170,105 @@ return {
         end,
     },
     {
-        "nvim-telescope/telescope.nvim",
-        dependencies = { "nvim-lua/plenary.nvim" },
+        "folke/snacks.nvim",
+        priority = 1000,
         lazy = false,
+        ---@type snacks.Config
+        opts = {
+            -- your configuration comes here
+            -- or leave it empty to use the default settings
+            -- refer to the configuration section below
+            bigfile = { enabled = true },
+            dashboard = { enabled = true },
+            explorer = { enabled = false },
+            indent = { enabled = true },
+            input = { enabled = true },
+            picker = { enabled = true },
+            notifier = { enabled = true },
+            quickfile = { enabled = true },
+            scope = { enabled = true },
+            scroll = { enabled = true },
+            statuscolumn = { enabled = true },
+            words = { enabled = true },
+            picker = {
+                sources = {
+                    command_history = { layout = { preset = "select" } },
+                    search_history = { layout = { preset = "select" } },
+                },
+            },
+            styles = {
+                notification_history = {
+                    width = 0.8,
+                    height = 0.8,
+                    wo = { wrap = true },
+                },
+            },
+        },
+        keys = {
+            -- Top Pickers, <explorer is disabled>
+            { "<leader><space>", function() Snacks.picker.smart() end,                                   desc = "Smart Find Files" },
+            { "<leader>,",       function() Snacks.picker.buffers() end,                                 desc = "Buffers" },
+            { "<leader>/",       function() Snacks.picker.grep() end,                                    desc = "Grep" },
+            { "<leader>:",       function() Snacks.picker.command_history() end,                         desc = "Command History" },
+            { "<leader>n",       function() Snacks.picker.notifications() end,                           desc = "Notification History" },
+            -- find
+            { "<leader>fb",      function() Snacks.picker.buffers() end,                                 desc = "Buffers" },
+            { "<leader>fc",      function() Snacks.picker.files({ cwd = vim.fn.stdpath("config") }) end, desc = "Find Config File" },
+            { "<leader>ff",      function() Snacks.picker.files() end,                                   desc = "Find Files" },
+            { "<leader>fg",      function() Snacks.picker.git_files() end,                               desc = "Find Git Files" },
+            { "<leader>fp",      function() Snacks.picker.projects() end,                                desc = "Projects" },
+            { "<leader>fr",      function() Snacks.picker.recent() end,                                  desc = "Recent" },
+            -- git
+            { "<leader>gs",      function() Snacks.picker.git_status() end,                              desc = "Git Status" },
+            { "<leader>gb",      function() Snacks.picker.git_branches() end,                            desc = "Git Branches" },
+            { "<leader>gl",      function() Snacks.picker.git_log() end,                                 desc = "Git Log" },
+            { "<leader>gs",      function() Snacks.picker.git_status() end,                              desc = "Git Status" },
+            { "<leader>gd",      function() Snacks.picker.git_diff() end,                                desc = "Git Diff (Hunks)" },
+            -- search
+            { '<leader>s"',      function() Snacks.picker.registers() end,                               desc = "Registers" },
+            { '<leader>s/',      function() Snacks.picker.search_history() end,                          desc = "Search History" },
+            { "<leader>sb",      function() Snacks.picker.lines() end,                                   desc = "Buffer Lines" },
+            { "<leader>sc",      function() Snacks.picker.command_history() end,                         desc = "Command History" },
+            { "<leader>sd",      function() Snacks.picker.diagnostics() end,                             desc = "Diagnostics" },
+            { "<leader>sD",      function() Snacks.picker.diagnostics_buffer() end,                      desc = "Buffer Diagnostics" },
+            { "<leader>sh",      function() Snacks.picker.help() end,                                    desc = "Help Pages" },
+            { "<leader>sH",      function() Snacks.picker.highlights() end,                              desc = "Highlights" },
+            { "<leader>si",      function() Snacks.picker.icons() end,                                   desc = "Icons" },
+            { "<leader>sj",      function() Snacks.picker.jumps() end,                                   desc = "Jumps" },
+            { "<leader>sk",      function() Snacks.picker.keymaps() end,                                 desc = "Keymaps" },
+            { "<leader>sM",      function() Snacks.picker.man() end,                                     desc = "Man Pages" },
+            { "<leader>sp",      function() Snacks.picker.lazy() end,                                    desc = "Search for Plugin Spec" },
+            { "<leader>su",      function() Snacks.picker.undo() end,                                    desc = "Undo History" },
+            { "<leader>uC",      function() Snacks.picker.colorschemes() end,                            desc = "Colorschemes" },
+            -- LSP
+            { "gd",              function() Snacks.picker.lsp_definitions() end,                         desc = "Goto Definition" },
+            { "gD",              function() Snacks.picker.lsp_declarations() end,                        desc = "Goto Declaration" },
+            { "grr",              function() Snacks.picker.lsp_references() end,                          nowait = true,                  desc = "References" },
+            { "gI",              function() Snacks.picker.lsp_implementations() end,                     desc = "Goto Implementation" },
+            { "gy",              function() Snacks.picker.lsp_type_definitions() end,                    desc = "Goto T[y]pe Definition" },
+            { "gai",             function() Snacks.picker.lsp_incoming_calls() end,                      desc = "C[a]lls Incoming" },
+            { "gao",             function() Snacks.picker.lsp_outgoing_calls() end,                      desc = "C[a]lls Outgoing" },
+            { "<leader>ss",      function() Snacks.picker.lsp_symbols() end,                             desc = "LSP Symbols" },
+            { "<leader>sS",      function() Snacks.picker.lsp_workspace_symbols() end,                   desc = "LSP Workspace Symbols" },
+            -- Utilities
+            { "<leader>n",       function() Snacks.notifier.show_history() end,                          desc = "Notification History" },
+            { "<leader>bd",      function() Snacks.bufdelete() end,                                      desc = "Delete Buffer" },
+            { "<leader>.",       function() Snacks.scratch() end,                                        desc = "Scratch Buffer" },
+            { "<leader>z",       function() Snacks.zen() end,                                            desc = "Zen Mode" },
+            { "<leader>Z",       function() Snacks.zen.zoom() end,                                       desc = "Zoom Window" },
+            { "<c-/>",           function() Snacks.terminal() end,                                       desc = "Toggle Terminal",       mode = { "n", "t" } },
+            { "]]",              function() Snacks.words.jump(vim.v.count1) end,                         desc = "Next Reference" },
+            { "[[",              function() Snacks.words.jump(-vim.v.count1) end,                        desc = "Prev Reference" },
+        },
     },
     {
         "Vigemus/iron.nvim",
     },
     {
         "nvimtools/none-ls.nvim",
-        dependencies = { "nvimtools/none-ls-extras.nvim" },
+        dependencies = { "nvimtools/none-ls-extras.nvim",
+            "nvim-lua/plenary.nvim",
+        },
     },
     {
         'nvim-mini/mini.statusline',
@@ -203,67 +305,5 @@ return {
                 javascript = { "prettierd", "prettier", stop_after_first = true },
             },
         },
-    },
-    {
-        "R-nvim/R.nvim",
-        -- Only required if you also set defaults.lazy = true
-        lazy = false,
-        -- R.nvim is still young and we may make some breaking changes from time
-        -- to time (but also bug fixes all the time). If configuration stability
-        -- is a high priority for you, pin to the latest minor version, but unpin
-        -- it and try the latest version before reporting an issue:
-        -- version = "~0.1.0"
-        config = function()
-            -- Create a table with the options to be passed to setup()
-            ---@type RConfigUserOpts
-            local opts = {
-                -- hook = {
-                --     on_filetype = function()
-                --         -- START THE R SESSION (Run this first!)
-                --         vim.keymap.set("n", "<leader>rs", function()
-                --             require("r.run").start_R("R")
-                --         end, { buffer = true, silent = true, desc = "R: Start Session" })
-                --
-                --         -- Normal Mode: R-specific execution
-                --         vim.api.nvim_buf_set_keymap(0, "n", "<leader>rl", "<Plug>RDSendLine",
-                --             { silent = true, desc = "R: Send line" })
-                --         vim.api.nvim_buf_set_keymap(0, "n", "<leader>rc", "<Plug>RSubCenSend",
-                --             { silent = true, desc = "R: Send chunk" })
-                --         vim.api.nvim_buf_set_keymap(0, "n", "<leader>rf", "<Plug>RSendFile",
-                --             { silent = true, desc = "R: Send file" })
-                --
-                --         -- Visual Mode
-                --         vim.api.nvim_buf_set_keymap(0, "v", "<leader>rc", "<Plug>RSendSelection",
-                --             { silent = true, desc = "R: Send selection" })
-                --     end
-                -- },
-                R_args = { "--quiet", "--no-save" },
-                min_editor_width = 72,
-                rconsole_width = 78,
-                objbr_mappings = { -- Object browser keymap
-                    c = 'class',   -- Call R functions
-                    -- Use {object} notation to write arbitrary R code.
-                    ['<localleader>gg'] = 'head({object}, n = 15)',
-                    v = function()
-                        -- Run lua functions
-                        require('r.browser').toggle_view()
-                    end
-                },
-                disable_cmds = {
-                    "RClearConsole",
-                    "RCustomStart",
-                    "RSPlot",
-                    "RSaveClose",
-                },
-            }
-            -- Check if the environment variable "R_AUTO_START" exists.
-            -- If using fish shell, you could put in your config.fish:
-            -- alias r "R_AUTO_START=true nvim"
-            if vim.env.R_AUTO_START == "true" then
-                opts.auto_start = "on startup"
-                opts.objbr_auto_start = true
-            end
-            require("r").setup(opts)
-        end,
     },
 }
