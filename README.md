@@ -3,7 +3,8 @@
 #### Feel free to steal
 
 My minimal neovim setup:
-- folke/Lazy.vim (Package manager not LazyVim setup)
+- folke/lazy.nvim
+- folke/snacks.nvim
 - MeanderingProgrammer/render-markdown.nvim
 - AlexvZyl/nordic.nvim
 - saghen/blink.cmp
@@ -15,7 +16,6 @@ My minimal neovim setup:
 - nvimtools/none-ls-extras.nvim
 - nvim-mini/mini.statusline
 - stevearc/oil.nvim
-- R-nvim/R.nvim (ships a built-in LSP) 
 
 And some remaps
 
